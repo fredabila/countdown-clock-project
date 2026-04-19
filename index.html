@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Countdown to May 4</title>
+  <style>
+    :root {
+      --bg-top: #08111f;
+      --bg-bottom: #12263f;
+      --surface: rgba(9, 18, 33, 0.62);
+      --surface-strong: rgba(12, 23, 41, 0.82);
+      --line: rgba(255, 255, 255, 0.08);
+      --text: #f8f7f2;
+      --muted: rgba(240, 235, 222, 0.72);
+      --accent: #ffd28a;
+      --accent-strong: #ff9966;
+      --shadow: 0 30px 80px rgba(0, 0, 0, 0.34);
+      --radius-xl: 34px;
+      --radius-lg: 24px;
+      --radius-md: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      min-height: 100%;
+    }
+
+    body {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 18% 20%, rgba(255, 153, 102, 0.24), transparent 0 22rem),
+        radial-gradient(circle at 82% 18%, rgba(255, 210, 138, 0.16), transparent 0 20rem),
+        linear-gradient(180deg, var(--bg-top), var(--bg-bottom));
+      overflow-x: hidden;
+    }
+
+    .scene {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .orb,
+    .ring {
+      position: absolute;
+      border-radius: 50%;
+      opacity: 0.55;
+      filter: blur(12px);
+      animation: drift 16s ease-in-out infinite;
+    }
+
+    .orb-a {
+      top: 8%;
+      left: -8%;
+      width: 24rem;
+      height: 24rem;
+      background: rgba(255, 153, 102, 0.2);
+    }
+
+    .orb-b {
+      right: -7%;
+      bottom: 8%;
+      width: 22rem;
+      height: 22rem;
+      background: rgba(255, 210, 138, 0.16);
+      animation-duration: 20s;
+    }
+
+    .ring {
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      filter: none;
+      opacity: 0.28;
+    }
+
+    .ring-a {
+      right: 12%;
+      top: 18%;
+      width: 11rem;
+      height: 11rem;
+      animation-duration: 18s;
+    }
+
+    .ring-b {
+      left: 10%;
+      bottom: 12%;
+      width: 7rem;
+      height: 7rem;
+      animation-duration: 14s;
+    }
+
+    .shell {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    .card {
+      position: relative;
+      width: min(1080px, 100%);
+      overflow: hidden;
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--line);
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.05), transparent 35%),
+        var(--surface);
+      backdrop-filter: blur(22px);
+      box-shadow: var(--shadow);
+      animation: rise 900ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(115deg, transparent 0%, rgba(255, 255, 255, 0.08) 48%, transparent 58%);
+      transform: translateX(-130%);
+      animation: sheen 8s linear infinite;
+      pointer-events: none;
+    }
+
+    .content {
+      position: relative;
+      display: grid;
+      gap: 28px;
+      padding: 28px;
+    }
+
+    .topline {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      width: fit-content;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--accent);
+      animation: fadeUp 900ms 120ms both;
+    }
+
+    .topline::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-strong);
+      box-shadow: 0 0 18px rgba(255, 153, 102, 0.7);
+      animation: pulseDot 2.4s ease-in-out infinite;
+    }
+
+    .hero {
+      display: grid;
+      gap: 14px;
+      max-width: 44rem;
+    }
+
+    .title {
+      margin: 0;
+      font-size: clamp(3rem, 10vw, 7rem);
+      line-height: 0.88;
+      letter-spacing: -0.06em;
+      animation: fadeUp 900ms 220ms both;
+    }
+
+    .title span {
+      display: block;
+      color: var(--accent);
+    }
+
+    .status {
+      margin: 0;
+      max-width: 36rem;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      font-size: 1rem;
+      line-height: 1.65;
+      color: var(--muted);
+      animation: fadeUp 900ms 320ms both;
+    }
+
+    .clock-wrap {
+      display: grid;
+      gap: 18px;
+      animation: fadeUp 900ms 420ms both;
+    }
+
+    .clock-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .unit {
+      position: relative;
+      overflow: hidden;
+      min-height: 140px;
+      padding: 18px;
+      border-radius: var(--radius-lg);
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02)),
+        var(--surface-strong);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: grid;
+      align-content: end;
+      transform: translateZ(0);
+    }
+
+    .unit::before {
+      content: "";
+      position: absolute;
+      inset: auto -15% 65% auto;
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 210, 138, 0.22), transparent 68%);
+      animation: floatGlow 7s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .value {
+      display: block;
+      font-size: clamp(2.8rem, 11vw, 5.8rem);
+      line-height: 0.9;
+      letter-spacing: -0.07em;
+      color: #fff9ef;
+      text-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+      transition: transform 220ms ease, opacity 220ms ease;
+    }
+
+    .label {
+      display: block;
+      margin-top: 10px;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.56);
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      animation: fadeUp 900ms 520ms both;
+    }
+
+    .pill {
+      padding: 12px 16px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      font-size: 0.86rem;
+      line-height: 1.4;
+      color: var(--muted);
+    }
+
+    .progress-row {
+      display: grid;
+      gap: 10px;
+    }
+
+    .progress-text {
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.56);
+    }
+
+    .progress-shell {
+      height: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .progress {
+      width: 0%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--accent), var(--accent-strong));
+      box-shadow: 0 0 26px rgba(255, 153, 102, 0.34);
+      transition: width 0.9s ease;
+    }
+
+    .ended .progress {
+      background: linear-gradient(90deg, #8fd3a7, #4aa66c);
+      box-shadow: 0 0 26px rgba(74, 166, 108, 0.3);
+    }
+
+    .ended .topline,
+    .ended .title span {
+      color: #9ee1b6;
+    }
+
+    .tick {
+      animation: tick 260ms ease;
+    }
+
+    @media (min-width: 760px) {
+      .shell {
+        padding: 34px;
+      }
+
+      .content {
+        padding: 38px;
+      }
+
+      .clock-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+
+      .unit {
+        min-height: 240px;
+        padding: 24px;
+      }
+    }
+
+    @media (min-width: 1080px) {
+      .content {
+        grid-template-columns: minmax(0, 1.08fr) minmax(420px, 0.92fr);
+        gap: 36px 44px;
+        align-items: end;
+        padding: 48px;
+      }
+
+      .hero {
+        align-self: start;
+        padding-top: 10px;
+      }
+
+      .clock-wrap {
+        gap: 22px;
+      }
+
+      .meta,
+      .progress-row {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .shell {
+        padding: 16px;
+      }
+
+      .content {
+        gap: 22px;
+        padding: 20px;
+      }
+
+      .title {
+        font-size: clamp(2.7rem, 14vw, 4.2rem);
+      }
+
+      .status {
+        font-size: 0.95rem;
+      }
+
+      .unit {
+        min-height: 118px;
+        padding: 16px;
+      }
+
+      .pill {
+        width: 100%;
+      }
+    }
+
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(24px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(18px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes drift {
+      0%, 100% {
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+      50% {
+        transform: translate3d(0, -18px, 0) scale(1.06);
+      }
+    }
+
+    @keyframes floatGlow {
+      0%, 100% {
+        transform: translate(0, 0);
+        opacity: 0.6;
+      }
+      50% {
+        transform: translate(-12px, 10px);
+        opacity: 0.95;
+      }
+    }
+
+    @keyframes pulseDot {
+      0%, 100% {
+        transform: scale(1);
+        opacity: 0.9;
+      }
+      50% {
+        transform: scale(1.4);
+        opacity: 1;
+      }
+    }
+
+    @keyframes sheen {
+      0% {
+        transform: translateX(-130%);
+      }
+      100% {
+        transform: translateX(160%);
+      }
+    }
+
+    @keyframes tick {
+      0% {
+        transform: translateY(8px);
+        opacity: 0.45;
+      }
+      100% {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="scene" aria-hidden="true">
+    <div class="orb orb-a"></div>
+    <div class="orb orb-b"></div>
+    <div class="ring ring-a"></div>
+    <div class="ring ring-b"></div>
+  </div>
+
+  <div class="shell">
+    <main class="card" id="card">
+      <section class="content">
+        <div class="hero">
+          <div class="topline">Live Countdown</div>
+          <h1 class="title">May 4<span>9:00 AM</span></h1>
+          <p class="status" id="status">Loading countdown...</p>
+        </div>
+
+        <section class="clock-wrap" aria-label="Countdown timer">
+          <div class="clock-grid">
+            <article class="unit">
+              <span class="value" id="days">00</span>
+              <span class="label">Days</span>
+            </article>
+            <article class="unit">
+              <span class="value" id="hours">00</span>
+              <span class="label">Hours</span>
+            </article>
+            <article class="unit">
+              <span class="value" id="minutes">00</span>
+              <span class="label">Minutes</span>
+            </article>
+            <article class="unit">
+              <span class="value" id="seconds">00</span>
+              <span class="label">Seconds</span>
+            </article>
+          </div>
+        </section>
+
+        <div class="meta">
+          <div class="pill">Start: Apr 20, 2026, 9:00 AM UTC</div>
+          <div class="pill">End: May 4, 2026, 9:00 AM UTC</div>
+        </div>
+
+        <div class="progress-row">
+          <div class="progress-text" id="progressText">Calculating...</div>
+          <div class="progress-shell" aria-hidden="true">
+            <div class="progress" id="progress"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const startTime = new Date("2026-04-20T09:00:00+00:00").getTime();
+    const endTime = new Date("2026-05-04T09:00:00+00:00").getTime();
+
+    const refs = {
+      card: document.getElementById("card"),
+      status: document.getElementById("status"),
+      days: document.getElementById("days"),
+      hours: document.getElementById("hours"),
+      minutes: document.getElementById("minutes"),
+      seconds: document.getElementById("seconds"),
+      progress: document.getElementById("progress"),
+      progressText: document.getElementById("progressText")
+    };
+
+    const previousValues = { days: null, hours: null, minutes: null, seconds: null };
+
+    function pad(value) {
+      return String(value).padStart(2, "0");
+    }
+
+    function splitTime(distance) {
+      const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((distance / (1000 * 60 * 60)) % 24);
+      const minutes = Math.floor((distance / (1000 * 60)) % 60);
+      const seconds = Math.floor((distance / 1000) % 60);
+      return { days, hours, minutes, seconds };
+    }
+
+    function animateValue(node) {
+      node.classList.remove("tick");
+      void node.offsetWidth;
+      node.classList.add("tick");
+    }
+
+    function setUnit(node, nextValue, key) {
+      const value = pad(nextValue);
+      if (previousValues[key] !== value) {
+        node.textContent = value;
+        animateValue(node);
+        previousValues[key] = value;
+      }
+    }
+
+    function renderUnits(distance) {
+      const { days, hours, minutes, seconds } = splitTime(Math.max(0, distance));
+      setUnit(refs.days, days, "days");
+      setUnit(refs.hours, hours, "hours");
+      setUnit(refs.minutes, minutes, "minutes");
+      setUnit(refs.seconds, seconds, "seconds");
+    }
+
+    function setProgress(percent) {
+      refs.progress.style.width = Math.max(0, Math.min(100, percent)).toFixed(2) + "%";
+    }
+
+    function render() {
+      const now = Date.now();
+      const totalWindow = endTime - startTime;
+
+      if (now < startTime) {
+        refs.card.classList.remove("ended");
+        refs.status.textContent = "Counting down to the start of the window.";
+        refs.progressText.textContent = "Waiting to begin";
+        setProgress(0);
+        renderUnits(startTime - now);
+        return;
+      }
+
+      if (now < endTime) {
+        const remaining = endTime - now;
+        const progress = ((now - startTime) / totalWindow) * 100;
+
+        refs.card.classList.remove("ended");
+        refs.status.textContent = "Time remaining until May 4, 2026 at 9:00 AM UTC.";
+        refs.progressText.textContent = progress.toFixed(1) + "% elapsed";
+        setProgress(progress);
+        renderUnits(remaining);
+        return;
+      }
+
+      refs.card.classList.add("ended");
+      refs.status.textContent = "The countdown has ended.";
+      refs.progressText.textContent = "100% complete";
+      setProgress(100);
+      renderUnits(0);
+    }
+
+    render();
+    setInterval(render, 1000);
+  </script>
+</body>
+</html>
